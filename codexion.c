@@ -2,9 +2,13 @@
 
 int main(int argc, char *argv[])
 {
-    if (!(argc < REQUIRED_ARGS || argc > REQUIRED_ARGS))
+    if (argc != REQUIRED_ARGS)
     {
-        t_config config;
-        
+        printf("error");
+        return (1);
     }
+    t_config config;
+    memset(&config, 0, sizeof(config));
+    if (parse_args(argv, &config) != 0)
+        printf("error\n");
 }

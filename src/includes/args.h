@@ -8,7 +8,10 @@ typedef enum e_scheduler
 }	t_scheduler;
 
 #define REQUIRED_ARGS 9
+
 #include <string.h>
+#include <limits.h>
+#include <stdio.h>
 
 typedef struct s_config
 {
@@ -21,5 +24,7 @@ typedef struct s_config
 	int		dongle_cooldown;
 	t_scheduler	scheduler;
 }	t_config;
+
+int	parse_args(char *argv[], t_config *cfg);
 
 #endif
