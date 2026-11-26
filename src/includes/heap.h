@@ -1,0 +1,28 @@
+#ifndef HEAP_H
+# define HEAP_H
+
+# include <stdlib.h>
+# include "args.h"
+
+typedef struct s_heap_node
+{
+	int		coder_id;
+	long	arrival_order;
+	long	deadline;
+}	t_heap_node;
+
+typedef struct s_heap
+{
+	t_heap_node	*nodes;
+	int			capacity;
+	int			size;
+	t_scheduler	scheduler;
+}	t_heap;
+
+int		heap_init(t_heap *heap, int capacity, t_scheduler scheduler);
+void	heap_destroy(t_heap *heap);
+int		heap_push(t_heap *heap, t_heap_node node);
+int		heap_pop(t_heap *heap, t_heap_node *out);
+int		heap_peek(const t_heap *heap, t_heap_node *out);
+
+#endif
