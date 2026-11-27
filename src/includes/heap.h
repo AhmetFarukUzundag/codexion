@@ -24,5 +24,8 @@ void	heap_destroy(t_heap *heap);
 int		heap_push(t_heap *heap, t_heap_node node);
 int		heap_pop(t_heap *heap, t_heap_node *out);
 int		heap_peek(const t_heap *heap, t_heap_node *out);
+void	heap_sift_down(t_heap *heap, int idx);
+void	heap_sift_up(t_heap *heap, int idx);
+
 
 #endif
