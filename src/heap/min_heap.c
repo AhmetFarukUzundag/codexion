@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   min_heap.c                                         :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: auzundag <auzundag@student.42istanbul.com.tr  + +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/28 11:26:53 by auzundag          #+#    #+#             */
+/*   Updated: 2026/11/28 11:26:59 by auzundag         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "heap.h"
 
 int	heap_pop(t_heap *heap, t_heap_node *out)
@@ -27,18 +39,15 @@ int	heap_push(t_heap *heap, t_heap_node node)
 
 int	heap_init(t_heap *heap, int capacity, t_scheduler scheduler)
 {
-    if (!heap || capacity <= 0)
-        return (-1);
-
-    heap->nodes = malloc(sizeof(t_heap_node) * capacity);
-    if (!heap->nodes)
-        return (-1);
-
-    heap->capacity = capacity;
-    heap->size = 0;
-    heap->scheduler = scheduler;
-
-    return (0);
+	if (!heap || capacity <= 0)
+		return (-1);
+	heap->nodes = malloc(sizeof(t_heap_node) * capacity);
+	if (!heap->nodes)
+		return (-1);
+	heap->capacity = capacity;
+	heap->size = 0;
+	heap->scheduler = scheduler;
+	return (0);
 }
 
 void	heap_destroy(t_heap *heap)

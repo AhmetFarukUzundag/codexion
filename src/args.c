@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   args.c                                             :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: auzundag <auzundag@student.42istanbul.com.tr  + +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/28 11:29:56 by auzundag          #+#    #+#             */
+/*   Updated: 2026/11/28 11:29:56 by auzundag         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "args.h"
 
 static int	parse_positive_int(const char *str, int *out)
@@ -52,10 +64,10 @@ static int	parse_scheduler(const char *arg, t_scheduler *out)
 
 int	parse_args(char *argv[], t_config *cfg)
 {
-    int	vals[7];
+	int	vals[7];
 	int	i;
 
-    i = 0;
+	i = 0;
 	while (i < 7)
 	{
 		if (parse_positive_int(argv[i + 1], &vals[i]) != 0)

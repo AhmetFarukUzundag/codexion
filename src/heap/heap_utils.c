@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   heap_utils.c                                       :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: auzundag <auzundag@student.42istanbul.com.tr  + +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/28 11:25:52 by auzundag          #+#    #+#             */
+/*   Updated: 2026/11/28 11:26:32 by auzundag         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "heap.h"
 
 static int	has_priority(t_heap_node a, t_heap_node b, t_scheduler sched)
@@ -28,7 +40,7 @@ void	heap_sift_up(t_heap *heap, int idx)
 	while (42)
 	{
 		if (idx <= 0)
-			break;
+			break ;
 		parent = (idx - 1) / 2;
 		if (has_priority(heap->nodes[idx], heap->nodes[parent],
 				heap->scheduler))
@@ -37,7 +49,7 @@ void	heap_sift_up(t_heap *heap, int idx)
 			idx = parent;
 		}
 		else
-			break;
+			break ;
 	}
 }
 
@@ -52,7 +64,7 @@ void	heap_sift_down(t_heap *heap, int idx)
 		left = 2 * idx + 1;
 		right = 2 * idx + 2;
 		if (left >= heap->size)
-			break;
+			break ;
 		if (right < heap->size && has_priority(heap->nodes[right],
 				heap->nodes[left], heap->scheduler))
 			min_child = right;
@@ -65,6 +77,6 @@ void	heap_sift_down(t_heap *heap, int idx)
 			idx = min_child;
 		}
 		else
-			break;
+			break ;
 	}
 }
