@@ -11,7 +11,6 @@
 /* ************************************************************************** */
 
 #include "args.h"
-#include <stdio.h>
 
 static void	print_usage(void)
 {
