@@ -60,4 +60,11 @@ void	cleanup_sim(t_sim *sim);
 void	destroy_dongles(t_dongle *dongles, int count);
 void	destroy_coders(t_coder *coders, int count);
 
+long	get_time_ms(void);
+int		is_sim_stopped(t_sim *sim);
+void	set_sim_stopped(t_sim *sim, int value);
+void	smart_usleep(t_sim *sim, long duration_ms);
+void	print_log(t_sim *sim, int coder_id, const char *status,
+			int is_burnout);
+
 #endif
