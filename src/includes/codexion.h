@@ -67,4 +67,7 @@ void	smart_usleep(t_sim *sim, long duration_ms);
 void	print_log(t_sim *sim, int coder_id, const char *status,
 			int is_burnout);
 
+int		acquire_dongles(t_coder *coder);
+void	release_dongles(t_coder *coder);
+
 #endif
