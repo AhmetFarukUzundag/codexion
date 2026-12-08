@@ -70,4 +70,8 @@ void	print_log(t_sim *sim, int coder_id, const char *status,
 int		acquire_dongles(t_coder *coder);
 void	release_dongles(t_coder *coder);
 
+void	*coder_routine(void *arg);
+void	*monitor_routine(void *arg);
+void	wake_all_dongles(t_sim *sim);
+
 #endif

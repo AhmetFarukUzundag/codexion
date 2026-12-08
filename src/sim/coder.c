@@ -1,0 +1,69 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   coder.c                                            :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: auzundag <auzundag@student.42istanbul.com.tr  + +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/08 14:47:02 by auzundag          #+#    #+#             */
+/*   Updated: 2026/12/08 15:29:32 by auzundag         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "codexion.h"
+
+static void	run_single_coder(t_coder *coder)
+{
+	pthread_mutex_lock(&coder->left_dongle->mutex);
+	coder->left_dongle->is_taken = 1;
+	pthread_mutex_unlock(&coder->left_dongle->mutex);
+	print_log(coder->sim, coder->id, "has taken a dongle", 0);
+	while (!is_sim_stopped(coder->sim))
+		usleep(500);
+	pthread_mutex_lock(&coder->left_dongle->mutex);
+	coder->left_dongle->is_taken = 0;
+	pthread_mutex_unlock(&coder->left_dongle->mutex);
+}
+
+static void	compile_phase(t_coder *coder)
+{
+	pthread_mutex_lock(&coder->state_mutex);
+	coder->last_compile_start = get_time_ms();
+	pthread_mutex_unlock(&coder->state_mutex);
+	print_log(coder->sim, coder->id, "is compiling", 0);
+	smart_usleep(coder->sim, coder->sim->cfg.time_to_compile);
+	pthread_mutex_lock(&coder->state_mutex);
+	coder->compile_count++;
+	pthread_mutex_unlock(&coder->state_mutex);
+}
+
+static void	debug_and_refactor(t_coder *coder)
+{
+	print_log(coder->sim, coder->id, "is debugging", 0);
+	smart_usleep(coder->sim, coder->sim->cfg.time_to_debug);
+	if (is_sim_stopped(coder->sim))
+		return ;
+	print_log(coder->sim, coder->id, "is refactoring", 0);
+	smart_usleep(coder->sim, coder->sim->cfg.time_to_refactor);
+}
+
+void	*coder_routine(void *arg)
+{
+	t_coder	*coder;
+
+	coder = (t_coder *)arg;
+	if (coder->sim->cfg.number_of_coders == 1)
+	{
+		run_single_coder(coder);
+		return (NULL);
+	}
+	while (!is_sim_stopped(coder->sim))
+	{
+		if (acquire_dongles(coder) != 0)
+			break ;
+		compile_phase(coder);
+		release_dongles(coder);
+		debug_and_refactor(coder);
+	}
+    return (NULL);
+}
