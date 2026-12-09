@@ -6,7 +6,7 @@
 /*   By: auzundag <auzundag@student.42istanbul.com.tr  + +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/07 20:54:00 by auzundag          #+#    #+#             */
-/*   Updated: 2026/12/09 21:12:51 by auzundag         ###   ########.fr       */
+/*   Updated: 2026/12/09 22:24:39 by auzundag         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@ static void	enqueue_request(t_coder *coder, t_dongle *dongle)
 {
 	t_heap_node	node;
 
+	pthread_mutex_lock(&dongle->mutex);
 	node.coder_id = coder->id;
 	node.arrival_order = dongle->ticket_counter++;
 	pthread_mutex_lock(&coder->state_mutex);
@@ -23,6 +24,7 @@ static void	enqueue_request(t_coder *coder, t_dongle *dongle)
 		+ coder->sim->cfg.time_to_burnout;
 	pthread_mutex_unlock(&coder->state_mutex);
 	heap_push(&dongle->wait_queue, node);
+	pthread_mutex_unlock(&dongle->mutex);
 }
 
 static int	is_dongle_ready(t_coder *coder, t_dongle *dongle, int *need_timed)
@@ -50,7 +52,6 @@ static int	take_one_dongle(t_coder *coder, t_dongle *dongle)
 	int				timed;
 
 	pthread_mutex_lock(&dongle->mutex);
-	enqueue_request(coder, dongle);
 	while (!is_sim_stopped(coder->sim)
 		&& !is_dongle_ready(coder, dongle, &timed))
 	{
@@ -84,6 +85,8 @@ int	acquire_dongles(t_coder *coder)
 		first = coder->right_dongle;
 		second = coder->left_dongle;
 	}
+	enqueue_request(coder, first);
+	enqueue_request(coder, second);
 	if (take_one_dongle(coder, first) != 0)
 		return (-1);
 	if (take_one_dongle(coder, second) != 0)
@@ -95,21 +98,4 @@ int	acquire_dongles(t_coder *coder)
 		return (-1);
 	}
 	return (0);
-}
-
-void	release_dongles(t_coder *coder)
-{
-	long	until;
-
-	until = get_time_ms() + coder->sim->cfg.dongle_cooldown;
-	pthread_mutex_lock(&coder->left_dongle->mutex);
-	coder->left_dongle->is_taken = 0;
-	coder->left_dongle->cooldown_until = until;
-	pthread_cond_broadcast(&coder->left_dongle->cond);
-	pthread_mutex_unlock(&coder->left_dongle->mutex);
-	pthread_mutex_lock(&coder->right_dongle->mutex);
-	coder->right_dongle->is_taken = 0;
-	coder->right_dongle->cooldown_until = until;
-	pthread_cond_broadcast(&coder->right_dongle->cond);
-	pthread_mutex_unlock(&coder->right_dongle->mutex);
 }

@@ -68,7 +68,6 @@ void	print_log(t_sim *sim, int coder_id, const char *status,
 			int is_burnout);
 
 int		acquire_dongles(t_coder *coder);
-void	release_dongles(t_coder *coder);
 
 void	*coder_routine(void *arg);
 void	*monitor_routine(void *arg);

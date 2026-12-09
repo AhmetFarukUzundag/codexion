@@ -6,7 +6,7 @@
 /*   By: auzundag <auzundag@student.42istanbul.com.tr  + +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/08 14:47:02 by auzundag          #+#    #+#             */
-/*   Updated: 2026/12/08 15:29:32 by auzundag         ###   ########.fr       */
+/*   Updated: 2026/12/08 22:43:34 by auzundag         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,6 +37,23 @@ static void	compile_phase(t_coder *coder)
 	pthread_mutex_unlock(&coder->state_mutex);
 }
 
+static void	release_dongles(t_coder *coder)
+{
+	long	until;
+
+	until = get_time_ms() + coder->sim->cfg.dongle_cooldown;
+	pthread_mutex_lock(&coder->left_dongle->mutex);
+	coder->left_dongle->is_taken = 0;
+	coder->left_dongle->cooldown_until = until;
+	pthread_cond_broadcast(&coder->left_dongle->cond);
+	pthread_mutex_unlock(&coder->left_dongle->mutex);
+	pthread_mutex_lock(&coder->right_dongle->mutex);
+	coder->right_dongle->is_taken = 0;
+	coder->right_dongle->cooldown_until = until;
+	pthread_cond_broadcast(&coder->right_dongle->cond);
+	pthread_mutex_unlock(&coder->right_dongle->mutex);
+}
+
 static void	debug_and_refactor(t_coder *coder)
 {
 	print_log(coder->sim, coder->id, "is debugging", 0);
@@ -57,6 +74,8 @@ void	*coder_routine(void *arg)
 		run_single_coder(coder);
 		return (NULL);
 	}
+	if (coder->id % 2 == 0)
+		usleep(1000);
 	while (!is_sim_stopped(coder->sim))
 	{
 		if (acquire_dongles(coder) != 0)
