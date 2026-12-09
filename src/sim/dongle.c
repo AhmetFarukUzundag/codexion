@@ -6,7 +6,7 @@
 /*   By: auzundag <auzundag@student.42istanbul.com.tr  + +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/07 20:54:00 by auzundag          #+#    #+#             */
-/*   Updated: 2026/12/07 23:41:10 by auzundag         ###   ########.fr       */
+/*   Updated: 2026/12/09 21:12:51 by auzundag         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,29 +25,36 @@ static void	enqueue_request(t_coder *coder, t_dongle *dongle)
 	heap_push(&dongle->wait_queue, node);
 }
 
-static int	can_take_dongle(t_coder *coder, t_dongle *dongle)
+static int	is_dongle_ready(t_coder *coder, t_dongle *dongle, int *need_timed)
 {
 	t_heap_node	top;
 
+	*need_timed = 0;
 	if (dongle->is_taken)
 		return (0);
+	if (heap_peek(&dongle->wait_queue, &top) != 0
+		|| top.coder_id != coder->id)
+		return (0);
 	if (get_time_ms() < dongle->cooldown_until)
+	{
+		*need_timed = 1;
 		return (0);
-	if (heap_peek(&dongle->wait_queue, &top) != 0)
-		return (0);
-	return (top.coder_id == coder->id);
+	}
+	return (1);
 }
 
 static int	take_one_dongle(t_coder *coder, t_dongle *dongle)
 {
 	t_heap_node		top;
 	struct timespec	ts;
+	int				timed;
 
 	pthread_mutex_lock(&dongle->mutex);
 	enqueue_request(coder, dongle);
-	while (!is_sim_stopped(coder->sim) && !can_take_dongle(coder, dongle))
+	while (!is_sim_stopped(coder->sim)
+		&& !is_dongle_ready(coder, dongle, &timed))
 	{
-		if (!dongle->is_taken && get_time_ms() < dongle->cooldown_until)
+		if (timed)
 		{
 			ts.tv_sec = dongle->cooldown_until / 1000L;
 			ts.tv_nsec = (dongle->cooldown_until % 1000L) * 1000000L;
@@ -56,8 +63,7 @@ static int	take_one_dongle(t_coder *coder, t_dongle *dongle)
 		else
 			pthread_cond_wait(&dongle->cond, &dongle->mutex);
 	}
-	if (!is_sim_stopped(coder->sim)
-		&& heap_pop(&dongle->wait_queue, &top) == 0)
+	if (!is_sim_stopped(coder->sim) && heap_pop(&dongle->wait_queue, &top) == 0)
 		dongle->is_taken = 1;
 	pthread_mutex_unlock(&dongle->mutex);
 	if (is_sim_stopped(coder->sim))
