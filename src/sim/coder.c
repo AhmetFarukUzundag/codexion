@@ -6,7 +6,7 @@
 /*   By: auzundag <auzundag@student.42istanbul.com.tr  + +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/08 14:47:02 by auzundag          #+#    #+#             */
-/*   Updated: 2026/12/08 22:43:34 by auzundag         ###   ########.fr       */
+/*   Updated: 2026/12/10 14:12:20 by auzundag         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -84,5 +84,5 @@ void	*coder_routine(void *arg)
 		release_dongles(coder);
 		debug_and_refactor(coder);
 	}
-    return (NULL);
+	return (NULL);
 }
